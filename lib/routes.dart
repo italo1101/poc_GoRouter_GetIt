@@ -10,50 +10,45 @@ import 'package:flutter_api_demo/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 
 final routes = GoRouter(
-  initialLocation: '/users',
-  refreshListenable: getIt<AuthService>(),
-  redirect: (state) {
-    final isAuthenticated = getIt<AuthService>().isAuthenticated;
-    final isLoginRoute = state.subloc == '/login';
+    initialLocation: '/users/add',
+    refreshListenable: getIt<AuthService>(),
+    redirect: (BuildContext context, GoRouterState state){
+      final isAuthenticated = getIt<AuthService>().isAuthenticated;
+      final isLoginRoute = state.fullPath == '/login';
 
-    if (!isAuthenticated) {
-      return isLoginRoute ? null : '/login';
-    }
+      if(!isAuthenticated){
+        return isLoginRoute ? null : '/login';
+      }
 
-    if (isLoginRoute) return '/users';
+      if(isLoginRoute) return '/users';
 
-    return null;
-  },
-  routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const HomePage(),
-    ),
-    GoRoute(
-      path: '/login',
-      builder: (context, state) => const LoginPage(),
-    ),
-    GoRoute(
-      path: '/users',
-      builder: (context, state) => const UsersPage(),
-    ),
-    GoRoute(
-      path: '/users/add',
-      // builder: (context, state) => const AddUserPage(),
-      pageBuilder: (context, state) => const MaterialPage(
-        child: AddUserPage(),
-        fullscreenDialog: true,
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const HomePage(),
       ),
-    ),
-    GoRoute(
-      path: '/users/:userId',
-      builder: (context, state) {
-        final user = getIt<UsersRepository>().users.firstWhere(
-              (user) => user.id == state.params['userId']!,
-            );
-
-        return DetailUserPage(user: user);
-      },
-    ),
-  ],
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: '/users',
+        builder: (context, state) => const UsersPage(),
+      ),
+      GoRoute(
+       path: '/users/add',
+       pageBuilder: (context, state) => MaterialPage(child: AddUserPage(), fullscreenDialog: true,),
+      ),
+      GoRoute(
+        path: '/users/:userId',
+        builder: (context, state){
+          final user = getIt<UsersRepository>().users.firstWhere(
+            (user) => user.id == state.pathParameters['userId']!,
+          );
+          return DetailUserPage(user: user);
+        },
+      ),
+    ],
 );

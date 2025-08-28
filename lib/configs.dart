@@ -1,1 +1,1 @@
-const BASE_API = 'https://6272c8cca6522e24ac3e72c2.mockapi.io/api';
+const BASE_API = 'https://68b044dc3b8db1ae9c036545.mockapi.io/api';
