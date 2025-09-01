@@ -5,50 +5,48 @@ import 'package:flutter_api_demo/pages/users/add_user_page.dart';
 import 'package:flutter_api_demo/pages/users/detail_user_page.dart';
 import 'package:flutter_api_demo/pages/users/users_page.dart';
 import 'package:flutter_api_demo/providers.dart';
-import 'package:flutter_api_demo/repositories/users_repository.dart';
 import 'package:flutter_api_demo/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 
 final routes = GoRouter(
-    initialLocation: '/users/add',
-    refreshListenable: getIt<AuthService>(),
-    redirect: (BuildContext context, GoRouterState state){
-      final isAuthenticated = getIt<AuthService>().isAuthenticated;
-      final isLoginRoute = state.fullPath == '/login';
+  initialLocation: '/users/add',
+  refreshListenable: getIt<AuthService>(),
+  redirect: (BuildContext context, GoRouterState state){
+    final isAuthenticated = getIt<AuthService>().isAuthenticated;
+    final isLoginRoute = state.fullPath == '/login';
 
-      if(!isAuthenticated){
-        return isLoginRoute ? null : '/login';
-      }
+    if(!isAuthenticated){
+      return isLoginRoute ? null : '/login';
+    }
 
-      if(isLoginRoute) return '/users';
+    if(isLoginRoute) return '/users';
 
-      return null;
-    },
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomePage(),
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginPage(),
-      ),
-      GoRoute(
-        path: '/users',
-        builder: (context, state) => const UsersPage(),
-      ),
-      GoRoute(
-       path: '/users/add',
-       pageBuilder: (context, state) => MaterialPage(child: AddUserPage(), fullscreenDialog: true,),
-      ),
-      GoRoute(
-        path: '/users/:userId',
-        builder: (context, state){
-          final user = getIt<UsersRepository>().users.firstWhere(
-            (user) => user.id == state.pathParameters['userId']!,
-          );
-          return DetailUserPage(user: user);
-        },
-      ),
-    ],
+    return null;
+  },
+  routes: [
+    GoRoute(
+      path: '/',
+      builder: (context, state) => const HomePage(),
+    ),
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginPage(),
+    ),
+    GoRoute(
+      path: '/users',
+      builder: (context, state) => const UsersPage(),
+    ),
+    GoRoute(
+      path: '/users/add',
+      pageBuilder: (context, state) => const MaterialPage(child: AddUserPage(), fullscreenDialog: true,),
+    ),
+    GoRoute(
+      path: '/users/:userId',
+      builder: (context, state){
+        final userId = state.pathParameters['userId']!;
+
+        return DetailUserPage(userId: userId);
+      },
+    ),
+  ],
 );

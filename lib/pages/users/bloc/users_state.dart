@@ -12,4 +12,5 @@ class UserErrorState extends UserState{
   final String message;
   UserErrorState(this.message);
 }
+class UserAddedState extends UserState{}
 

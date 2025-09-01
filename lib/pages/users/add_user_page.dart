@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_api_demo/pages/users/users_controller.dart';
-import 'package:flutter_api_demo/providers.dart';
+import 'package:flutter_api_demo/pages/users/bloc/users_bloc.dart';
+import 'package:flutter_api_demo/pages/users/bloc/users_event.dart';
+import 'package:flutter_api_demo/pages/users/bloc/users_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class AddUserPage extends StatefulWidget {
   const AddUserPage({Key? key}) : super(key: key);
@@ -19,15 +22,11 @@ class _AddUserPageState extends State<AddUserPage> {
     super.initState();
   }
 
-  salvar() async {
-    final controller = getIt<UsersController>();
-
+  salvar() {
     if (_formKey.currentState!.validate()) {
-      await controller.addUser(_name.text, _email.text);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuário cadastrado!')),
+      BlocProvider.of<UsersBloc>(context).add(
+        AddUserEvent(name: _name.text, email: _email.text),
       );
-      Navigator.pop(context);
     }
   }
 
@@ -37,58 +36,69 @@ class _AddUserPageState extends State<AddUserPage> {
       appBar: AppBar(
         title: const Text('Adicionar Usuário'),
       ),
-      body: Form(
-        key: _formKey,
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              TextFormField(
-                controller: _name,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'Nome',
-                ),
-                validator: (value) {
-                  if (value!.isEmpty) {
-                    return 'Informe o nome do usuário!';
-                  }
+      body: BlocListener<UsersBloc, UserState>(
+        listener: (context, state) {
+          if (state is UserAddedState) {
+            GoRouter.of(context).pop();
+          }
+        },
+        child: BlocBuilder<UsersBloc, UserState>(
+          builder: (context, state) {
+            final isLoading = state is UserLoadingState;
 
-                  return null;
-                },
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 24.0),
-                child: TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: 'Email',
-                  ),
-                  validator: (value) {
-                    if (value!.isEmpty) {
-                      return 'Informe o email do usuário!';
-                    }
+            return Form(
+              key: _formKey,
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    TextFormField(
+                      controller: _name,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        labelText: 'Nome',
+                      ),
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return 'Informe o nome do usuário!';
+                        }
 
-                    return null;
-                  },
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 24),
+                    TextFormField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        labelText: 'Email',
+                      ),
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return 'Informe o email do usuário!';
+                        }
+
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : salvar,
+                        child: isLoading
+                            ? const CircularProgressIndicator()
+                            : const Text('Salvar'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: 24.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: salvar,
-                    child: const Text('Salvar'),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

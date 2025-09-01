@@ -1,31 +1,29 @@
-import 'package:flutter_api_demo/pages/users/users_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_api_demo/pages/users/bloc/users_bloc.dart';
 import 'package:flutter_api_demo/repositories/users_repository.dart';
 import 'package:flutter_api_demo/services/auth_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:get_it/get_it.dart';
-// import 'package:provider/provider.dart';
 
 final getIt = GetIt.instance;
 
-setupProviders() {
+void setupProviders() {
+  getIt.registerLazySingleton<AuthService>(() => AuthService());
   getIt.registerLazySingleton<UsersRepository>(() => UsersRepository());
-  getIt.registerLazySingleton<UsersController>(
-    () => UsersController(
-      usersRepository: getIt<UsersRepository>(),
-    ),
-  );
-  getIt.registerSingleton<AuthService>(AuthService());
+  getIt.registerLazySingleton<UsersBloc>(() => UsersBloc(
+   usersRepository: getIt<UsersRepository>(),
+  ));
 }
 
-// final authService = AuthService();
-
-// final providers = [
-//   Provider<UsersRepository>(
-//     create: (context) => UsersRepository(),
-//   ),
-//   Provider<UsersController>(
-//     create: (context) => UsersController(
-//       usersRepository: context.read<UsersRepository>(),
-//     ),
-//   ),
-//   ChangeNotifierProvider<AuthService>.value(value: authService),
-// ];
+final List<SingleChildWidget> providers = [
+  Provider<UsersRepository>(
+    create: (_) => UsersRepository(),
+  ),
+  BlocProvider<UsersBloc>(
+    create: (context) => UsersBloc(
+      usersRepository: context.read<UsersRepository>(),
+    ),
+  ),
+];

@@ -9,5 +9,5 @@ class AddUserEvent extends UserEvent{
 }
 class DeleteUserEvent extends UserEvent{
   final int id;
-  DeleteUserEvent(this.id);
+  DeleteUserEvent({required this.id});
 }
