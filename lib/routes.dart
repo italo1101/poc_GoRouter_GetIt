@@ -9,7 +9,7 @@ import 'package:flutter_api_demo/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 
 final routes = GoRouter(
-  initialLocation: '/users/add',
+  initialLocation: '/',
   refreshListenable: getIt<AuthService>(),
   redirect: (BuildContext context, GoRouterState state){
     final isAuthenticated = getIt<AuthService>().isAuthenticated;
